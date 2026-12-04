@@ -1,8 +1,8 @@
 /* -------------------------------------------------------------
-   ASCII‑аниматор с поддержкой цвета
+   ASCII‑аниматор с покадровой синхронизацией видео
    ------------------------------------------------------------- */
 
-const CHARS = ' .:-=+*#%@';
+const CHARS = '@%#*+=-:. ';
 const fileInput  = document.getElementById('fileInput');
 const playBtn    = document.getElementById('playBtn');
 const asciiOut   = document.getElementById('output');
@@ -11,8 +11,8 @@ const colorMode  = document.getElementById('colorMode');
 
 let canvas  = document.createElement('canvas');
 let ctx     = canvas.getContext('2d');
-let animationRequest = null;
 let videoObj = null;
+let isPlaying = false;
 
 function luminance(r, g, b) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
@@ -26,8 +26,10 @@ function pixelToChar(lum) {
 function processFrame(source, cols) {
   const naturalW = source.naturalWidth || source.videoWidth;
   const naturalH = source.naturalHeight || source.videoHeight;
+  if (!naturalW || !naturalH) return;
+
   const ratio = naturalH / naturalW;
-  const rows = Math.round(cols * ratio * 0.5); // 0.5 для компенсации пропорций шрифта
+  const rows = Math.round(cols * ratio * 0.55);
 
   canvas.width = cols;
   canvas.height = rows;
@@ -35,8 +37,6 @@ function processFrame(source, cols) {
 
   const imgData = ctx.getImageData(0, 0, cols, rows).data;
   const isColor = colorMode.value === 'color';
-
-  asciiOut.innerHTML = '';
 
   if (!isColor) {
     let ascii = '';
@@ -49,14 +49,10 @@ function processFrame(source, cols) {
     return;
   }
 
-  // Цветной режим через HTML структуру (спанчики с цветом для каждого пикселя)
-  let fragment = document.createDocumentFragment();
-
+  // Оптимизированный рендер цветных строк через innerHTML (без накопления истории)
+  let html = '';
   for (let y = 0; y < rows; y++) {
-    let lineDiv = document.createElement('div');
-    lineDiv.style.lineHeight = '6px';
-    let lineText = '';
-
+    let line = '';
     for (let x = 0; x < cols; x++) {
       const i = (y * cols + x) * 4;
       const r = imgData[i];
@@ -65,33 +61,37 @@ function processFrame(source, cols) {
       const lum = luminance(r, g, b);
       const char = pixelToChar(lum);
 
-      let span = document.createElement('span');
-      span.style.color = `rgb(${r},${g},${b})`;
-      span.textContent = char;
-      lineDiv.appendChild(span);
+      // Используем кодирование пробела для корректного отображения в HTML
+      const displayChar = char === ' ' ? '&nbsp;' : char;
+      line += `<span style="color:rgb(${r},${g},${b})">${displayChar}</span>`;
     }
-    fragment.appendChild(lineDiv);
+    html += line + '\n';
   }
-  asciiOut.appendChild(fragment);
+  asciiOut.innerHTML = html;
 }
 
-function clear() {
-  if (animationRequest) cancelAnimationFrame(animationRequest);
+function clearAnimation() {
+  isPlaying = false;
+  if (videoObj) {
+    videoObj.pause();
+    videoObj.currentTime = 0;
+    videoObj = null;
+  }
   asciiOut.innerHTML = '';
-  if (videoObj) videoObj.pause();
-  videoObj = null;
 }
 
 function start() {
-  clear();
+  clearAnimation();
   const file = fileInput.files[0];
   if (!file) return;
 
   const url = URL.createObjectURL(file);
+  const cols = parseInt(colsInput.value, 10);
+
   if (file.type.startsWith('image/')) {
     const img = new Image();
     img.onload = () => {
-      processFrame(img, parseInt(colsInput.value, 10));
+      processFrame(img, cols);
     };
     img.src = url;
   } else if (file.type.startsWith('video/')) {
@@ -100,17 +100,23 @@ function start() {
     videoObj.muted = true;
     videoObj.playsInline = true;
     videoObj.loop = true;
+
     videoObj.addEventListener('loadeddata', () => {
       videoObj.play();
-      animateVideo();
+      isPlaying = true;
+      requestAnimationFrame(renderVideoLoop);
     });
   }
 }
 
-function animateVideo() {
-  if (videoObj.paused || videoObj.ended) return;
+// Покадровый рендеринг видео как в Python (замена содержимого без истории)
+function renderVideoLoop() {
+  if (!isPlaying || !videoObj || videoObj.paused || videoObj.ended) return;
+
   processFrame(videoObj, parseInt(colsInput.value, 10));
-  animationRequest = requestAnimationFrame(animateVideo);
+
+  // Синхронизация по кадрам видео (аналог time.sleep / fps в python)
+  requestAnimationFrame(renderVideoLoop);
 }
 
 fileInput.addEventListener('change', () => {
