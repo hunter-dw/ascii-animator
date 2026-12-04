@@ -1,0 +1,18 @@
+body{
+    font-family: monospace;
+    background: #111;
+    color: #eee;
+    padding: 1rem;
+    text-align:center;
+  }
+  .controls{
+    margin: 1rem 0;
+  }
+  .ascii{
+    white-space: pre;
+    font-size: 8px;
+    line-height: 6px;
+    overflow: auto;
+    max-height: 80vh;
+    text-align: left;
+  }
