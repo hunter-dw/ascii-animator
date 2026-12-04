@@ -11,12 +11,4 @@
   4. Нажмите **Показать ASCII**.
   5. Наслаждайтесь анимацией.
 
-  ## Как развернуть на GitHub Pages
-
-  1. Создайте новый репозиторий `ascii-animator` на GitHub.
-  2. Загрузите в него файлы проекта (`index.html`, `styles.css`, `script.js`, `README.md`).
-  3. Перейдите в **Settings → Pages**.
-  4. Выберите ветку `main` (или `master`) и корневую папку `/`. Нажмите **Save**.
-  5. GitHub автоматически сгенерирует URL вида `https://<username>.github.io/ascii-animator/`.
-
   Уже готовы подписать! ❤️
