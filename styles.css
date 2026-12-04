@@ -1,39 +1,98 @@
-body{
-    font-family: monospace;
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     background: #0a0a0a;
     color: #eee;
-    padding: 1rem;
-    text-align: center;
-  }
-  .controls{
-    margin: 1rem 0;
-    display: flex;
-    gap: 15px;
-    justify-content: center;
-    align-items: center;
-    flex-wrap: wrap;
-  }
-  .ascii{
-    font-family: monospace;
-    font-size: 8px;
-    line-height: 6px;
-    overflow: hidden;
-    text-align: left;
-    display: inline-block;
-    background: #000;
     padding: 10px;
-    border-radius: 6px;
-    white-space: pre;
-  }
-  select, input, button {
-    background: #222;
+    margin: 0;
+    text-align: center;
+    overflow-x: hidden;
+}
+
+h1 {
+    font-size: 1.5rem;
+    margin: 10px 0;
+}
+
+.controls {
+    margin: 15px auto;
+    padding: 15px;
+    background: #1a1a1a;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 400px;
+    width: 90%;
+}
+
+.controls label {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    font-size: 0.9rem;
+    gap: 5px;
+}
+
+select, input, button {
+    background: #2a2a2a;
     color: #fff;
     border: 1px solid #444;
-    padding: 5px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-  }
-  button:disabled {
+    padding: 10px;
+    border-radius: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    font-size: 1rem;
+}
+
+button {
+    background: #3498db;
+    border: none;
+    font-weight: bold;
+    margin-top: 5px;
+}
+
+button:active {
+    background: #2980b9;
+}
+
+button:disabled {
     opacity: 0.5;
-    cursor: not-allowed;
-  }
+    background: #444;
+}
+
+.ascii-container {
+    width: 100%;
+    overflow-x: auto;
+    background: #000;
+    border-radius: 8px;
+    margin-top: 15px;
+    padding: 5px;
+    display: flex;
+    justify-content: center;
+}
+
+.ascii {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 4px; /* Маленький шрифт по умолчанию для мобильных */
+    line-height: 3px;
+    text-align: left;
+    white-space: pre;
+    margin: 0;
+    background: #000;
+}
+
+/* Десктопные настройки */
+@media (min-width: 768px) {
+    h1 {
+        font-size: 2rem;
+    }
+    .controls {
+        flex-direction: row;
+        max-width: 900px;
+        align-items: flex-end;
+    }
+    .ascii {
+        font-size: 8px;
+        line-height: 6px;
+    }
+}
