@@ -1,18 +1,40 @@
 body{
     font-family: monospace;
-    background: #111;
+    background: #0a0a0a;
     color: #eee;
     padding: 1rem;
-    text-align:center;
+    text-align: center;
   }
   .controls{
     margin: 1rem 0;
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
   }
   .ascii{
-    white-space: pre;
+    font-family: monospace;
     font-size: 8px;
     line-height: 6px;
     overflow: auto;
     max-height: 80vh;
     text-align: left;
+    display: inline-block;
+    background: #000;
+    padding: 10px;
+    border-radius: 6px;
+    box-indox: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  select, input, button {
+    background: #222;
+    color: #fff;
+    border: 1px solid #444;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
